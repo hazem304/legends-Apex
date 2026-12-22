@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070A12" />
+  <title>أسفلت الأسطورة — Apex Drift | سباق السيارات الخارقة</title>
+  <meta name="description" content="لعبة سباق سيارات خارقة واقعية بأسلوب Asphalt و Need for Speed باللغة العربية (RTL) مع 15 سيارة، 4 حلبات، 7 أنماط سباق، جراج ثلاثي الأبعاد، وحفظ سحابي." />
+  <link rel="icon" type="image/jpeg" href="site-assets/ic_launcher_art.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070A12;
+      --surface: #0E1422;
+      --glass: rgba(19, 27, 46, 0.78);
+      --glass-strong: rgba(14, 20, 34, 0.92);
+      --border: rgba(0, 229, 255, 0.24);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --cyan: #00E5FF;
+      --cyan-dim: #0097A7;
+      --amber: #FF7A00;
+      --yellow: #FFEA00;
+      --gold: #FFD600;
+      --crimson: #FF1744;
+      --magenta: #E040FB;
+      --emerald: #00E676;
+      --text: #F5F8FF;
+      --text-sec: #B0BDD4;
+      --text-muted: #6B7A96;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.12), transparent 36%),
+        radial-gradient(circle at 85% 28%, rgba(255, 122, 0, 0.11), transparent 34%),
+        radial-gradient(circle at 50% 80%, rgba(224, 64, 251, 0.08), transparent 40%);
+    }
+
+    .orbitron {
+      font-family: "Orbitron", "Cairo", sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Nav */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 10, 18, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.1rem;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-sec);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-family: "Cairo", sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00E5FF 0%, #00B0FF 100%);
+      color: #070A12;
+      box-shadow: 0 10px 30px rgba(0, 229, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 14px 36px rgba(0, 229, 255, 0.45);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #FF7A00 0%, #FFD600 100%);
+      color: #070A12;
+      box-shadow: 0 10px 30px rgba(255, 122, 0, 0.28);
+    }
+
+    .btn-amber:hover {
+      box-shadow: 0 14px 36px rgba(255, 122, 0, 0.42);
+    }
+
+    .btn-ghost {
+      background: var(--glass);
+      color: var(--text);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 64px 0 56px;
+      overflow: hidden;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.42) saturate(1.22);
+      transform: scale(1.02);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, rgba(7, 10, 18, 0.92) 0%, rgba(7, 10, 18, 0.68) 55%, rgba(7, 10, 18, 0.85) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: center;
+      padding: 56px 48px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-sec);
+      font-size: 1.08rem;
+      max-width: 600px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      color: var(--text-sec);
+      font-size: 0.86rem;
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-side {
+      background: rgba(7, 10, 18, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-app-icon {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-app-icon img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(19, 27, 46, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: "Orbitron", sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .section-sub {
+      color: var(--text-sec);
+      font-size: 0.96rem;
+      max-width: 620px;
+    }
+
+    /* Highlights */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border);
+    }
+
+    .feature-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      margin-bottom: 14px;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+
+    .glass-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .glass-card p {
+      font-size: 0.9rem;
+      color: var(--text-sec);
+    }
+
+    /* Tracks */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .track-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .track-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border);
+    }
+
+    .track-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.62);
+      transition: transform 0.4s ease;
+    }
+
+    .track-card:hover img {
+      transform: scale(1.06);
+    }
+
+    .track-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(7, 10, 18, 0) 0%, rgba(7, 10, 18, 0.82) 48%, rgba(7, 10, 18, 0.96) 100%);
+    }
+
+    .track-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.16);
+      border: 1px solid rgba(0, 229, 255, 0.36);
+      color: var(--cyan);
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .track-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .track-card p {
+      font-size: 0.84rem;
+      color: var(--text-sec);
+    }
+
+    /* Cars filter */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 40px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--glass);
+      color: var(--text-sec);
+      font-family: "Cairo", sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--cyan);
+      color: #070A12;
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+    }
+
+    .cars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .car-card {
+      background: var(--glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .car-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .car-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .car-class-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-family: "Orbitron", sans-serif;
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: #070A12;
+    }
+
+    .car-rating {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .car-name {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.94rem;
+      font-weight: 800;
+      direction: ltr;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .car-tag {
+      font-size: 0.84rem;
+      color: var(--text-sec);
+    }
+
+    .car-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .car-spec-item {
+      text-align: center;
+    }
+
+    .car-spec-val {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: block;
+      direction: ltr;
+    }
+
+    .car-spec-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Event Modes */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .mode-card {
+      background: linear-gradient(145deg, rgba(19, 27, 46, 0.88), rgba(14, 20, 34, 0.82));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .mode-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(255, 122, 0, 0.14);
+      border: 1px solid rgba(255, 122, 0, 0.34);
+      margin-bottom: 8px;
+    }
+
+    .mode-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mode-card p {
+      font-size: 0.85rem;
+      color: var(--text-sec);
+    }
+
+    /* Download section */
+    .download-panel {
+      background: linear-gradient(135deg, rgba(14, 20, 34, 0.96) 0%, rgba(19, 27, 46, 0.92) 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      color: var(--text-sec);
+      font-size: 0.92rem;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0, 229, 255, 0.16);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
+      font-family: "Orbitron", sans-serif;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .download-cta-box {
+      background: rgba(7, 10, 18, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .release-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-sec);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--cyan);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero-content,
+      .download-panel {
+        grid-template-columns: 1fr;
+        padding: 32px 24px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="site-assets/ic_launcher_art.jpg" alt="أيقونة لعبة أسفلت الأسطورة" />
+        <div>
+          <div class="brand-title">أسفلت الأسطورة</div>
+          <div class="brand-sub orbitron">APEX DRIFT</div>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">المميزات</a></li>
+        <li><a href="#tracks">الحلبات</a></li>
+        <li><a href="#cars">السيارات</a></li>
+        <li><a href="#modes">الأنماط</a></li>
+        <li><a href="#download">التحميل</a></li>
+      </ul>
+      <a class="btn btn-primary" href="https://ais-pre-ezdg4rfcluaspkumdc42cw-771914108793.europe-west2.run.app" target="_blank" rel="noopener noreferrer">
+        المعاينة المباشرة
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <img class="hero-bg" src="site-assets/img_hero_tokyo.jpg" alt="خلفية سباق طوكيو الليلي الممطر" />
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <div>
+              <div class="eyebrow">
+                <span class="pulse-dot"></span>
+                <span>تطبيق أندرويد أصلي • عربي بالكامل (RTL)</span>
+              </div>
+              <h1>
+                انطلق في <span class="gradient-text">أسفلت الأسطورة</span><br />
+                سباق السرعة والأكشن
+              </h1>
+              <p class="hero-desc">
+                تجربة سباق سيارات خارقة مستوحاة من أشهر ألعاب العالم مع 15 سيارة عبر 5 فئات،
+                فيزياء دريفت ونيترو مثالي، مطاردة الشرطة، جراج ثلاثي الأبعاد، ومهندس ذكاء اصطناعي مع حفظ سحابي متكامل.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="https://ais-pre-ezdg4rfcluaspkumdc42cw-771914108793.europe-west2.run.app" target="_blank" rel="noopener noreferrer">
+                  ▶ شغّل المعاينة المباشرة
+                </a>
+                <a class="btn btn-amber" href="https://github.com/hazem304/legends-Apex/releases/latest" target="_blank" rel="noopener noreferrer">
+                  ⬇ تحميل ملف APK للأندرويد
+                </a>
+                <button class="btn btn-ghost" type="button" id="copyLinkBtn">
+                  نسخ رابط الصفحة
+                </button>
+              </div>
+              <div class="hero-meta">
+                <span>✓ Android 7.0+ (API 24–37)</span>
+                <span>✓ تسجيل دخول Google + Firestore</span>
+                <span>✓ مهندس سباق بالذكاء الاصطناعي</span>
+              </div>
+            </div>
+
+            <aside class="hero-side">
+              <div class="hero-app-icon">
+                <img src="site-assets/ic_launcher_art.jpg" alt="شعار أسفلت الأسطورة" />
+                <div>
+                  <div style="font-weight:900; font-size:1.1rem;">أسفلت الأسطورة</div>
+                  <div style="color:var(--text-sec); font-size:0.84rem;">الإصدار 1.0 • Kotlin &amp; Jetpack Compose</div>
+                </div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat-box">
+                  <div class="stat-num">15</div>
+                  <div class="stat-label">سيارة خارقة</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num">4</div>
+                  <div class="stat-label">حلبات عالمية</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num">7</div>
+                  <div class="stat-label">أنماط سباق</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num">531</div>
+                  <div class="stat-label">أقصى سرعة KM/H</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">خلطة الإثارة والواقعية في لعبة واحدة</h2>
+            <p class="section-sub">تصميم مستوحى من Asphalt 8/9 و Need for Speed و Burnout و Forza Horizon بأداء سلس وواجهة عربية متكاملة.</p>
+          </div>
+        </div>
+        <div class="features-grid">
+          <article class="glass-card">
+            <div class="feature-badge">⚡</div>
+            <h3>أكشن Asphalt و Burnout</h3>
+            <p>قفزات Barrel Roll ودوران 360°، نيترو مثالي وموجة صدمة (Shockwave)، وتحطيم الخصوم مع لحظة Slow-Mo خاطفة.</p>
+          </article>
+          <article class="glass-card">
+            <div class="feature-badge">🚨</div>
+            <h3>مطاردات Heat 1–5</h3>
+            <p>دوريات شرطة سريعة، حواجز طريق، ومسامير إطارات مع تحطيم المجسمات لكسب نقاط أكشن ونيترو إضافية.</p>
+          </article>
+          <article class="glass-card">
+            <div class="feature-badge">🏎️</div>
+            <h3>جراج تفاعلي ثلاثي الأبعاد</h3>
+            <p>تدوير حر للسيارة، انعكاس أرضية الاستوديو، طلاء Clearcoat/Carbon/Matte، نيون سفلي، أجنحة GT، واختبار صوت العادم واللهب.</p>
+          </article>
+          <article class="glass-card">
+            <div class="feature-badge">🎛️</div>
+            <h3>عداد احترافي و3 أوضاع تحكم</h3>
+            <p>عداد RPM رقمي وتناظري مع إضاءة تبديل التروس، وأوضاع إمالة ولمس أو أزرار أو قيادة ذكية قابلة لتخصيص الحجم والشفافية.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tracks">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">الحلبات العالمية والأجواء الديناميكية</h2>
+            <p class="section-sub">لكل حلبة معامل تماسك وطقس خاص يؤثر فعلياً على الدريفت والكبح والانطلاق.</p>
+          </div>
+        </div>
+        <div class="tracks-grid">
+          <article class="track-card">
+            <img src="site-assets/img_hero_tokyo.jpg" alt="حلبة طوكيو الليلي الممطر" />
+            <div class="track-overlay">
+              <span class="track-tag">ممطر ليلي • تماسك 86%</span>
+              <h3>طوكيو الليلي الممطر</h3>
+              <p>شينجوكو السريع • أنفاق، نيون وانعكاسات على الأسفلت</p>
+            </div>
+          </article>
+          <article class="track-card">
+            <img src="site-assets/img_track_dubai.jpg" alt="حلبة دبي الغروب الذهبي" />
+            <div class="track-overlay">
+              <span class="track-tag">غروب صحراوي • تماسك 94%</span>
+              <h3>دبي — الغروب الذهبي</h3>
+              <p>ناطحات السحاب • عاصفة رملية وألعاب نارية احتفالية</p>
+            </div>
+          </article>
+          <article class="track-card">
+            <img src="site-assets/img_track_alps.jpg" alt="حلبة جبال الألب آيسلندا" />
+            <div class="track-overlay">
+              <span class="track-tag">ثلوج وجليد • تماسك 76%</span>
+              <h3>جبال الألب — آيسلندا</h3>
+              <p>أنفاق صخرية • جليد لامع وتساقط ثلوج ومناطيد</p>
+            </div>
+          </article>
+          <article class="track-card">
+            <img src="site-assets/img_garage_studio.jpg" alt="حلبة الميناء والمطار السري" />
+            <div class="track-overlay">
+              <span class="track-tag">ليل صافي • تماسك 98%</span>
+              <h3>الميناء والمطار السري</h3>
+              <p>منحدرات Barrel Roll • ممرات مختصرة وأضواء كاشفة</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cars">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">أسطول السيارات الخارقة (15 سيارة)</h2>
+            <p class="section-sub">استعرض السيارات حسب الفئة من D حتى S كما تظهر داخل الجراج في تطبيق الأندرويد.</p>
+          </div>
+          <div class="filter-bar" id="carFilters" role="tablist" aria-label="تصفية السيارات حسب الفئة">
+            <button class="chip active" type="button" data-class="ALL">الكل (15)</button>
+            <button class="chip" type="button" data-class="S">فئة S</button>
+            <button class="chip" type="button" data-class="A">فئة A</button>
+            <button class="chip" type="button" data-class="B">فئة B</button>
+            <button class="chip" type="button" data-class="C">فئة C</button>
+            <button class="chip" type="button" data-class="D">فئة D</button>
+          </div>
+        </div>
+        <div class="cars-grid" id="carsGrid"></div>
+      </div>
+    </section>
+
+    <section id="modes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">7 أنماط سباق متكاملة</h2>
+            <p class="section-sub">تنافس في كل نمط بقوانين ومكافآت مختلفة وحافظ على أرقامك القياسية في السحابة.</p>
+          </div>
+        </div>
+        <div class="modes-grid">
+          <article class="mode-card"><span class="mode-pill">8 متسابقين</span><h3>سباق كلاسيكي</h3><p>تصدر اللفة وحطم الخصوم للفوز.</p></article>
+          <article class="mode-card"><span class="mode-pill">نيترو لا نهائي</span><h3>العدوى</h3><p>طاقة خضراء متوهجة مع نيترو مستمر.</p></article>
+          <article class="mode-card"><span class="mode-pill">كل 20 ثانية</span><h3>الإقصاء</h3><p>يتم إقصاء صاحب المركز الأخير باستمرار.</p></article>
+          <article class="mode-card"><span class="mode-pill">مضاعف دريفت</span><h3>تحطيم البوابات</h3><p>اعبر البوابات الضوئية أثناء الانزلاق.</p></article>
+          <article class="mode-card"><span class="mode-pill">خطورة 1–5</span><h3>مطاردة الشرطة</h3><p>اهرب من الدوريات وتجنب المسامير.</p></article>
+          <article class="mode-card"><span class="mode-pill">أفضل توقيت</span><h3>تحدي الشبح</h3><p>نافس النسخة الشبحية لرقمك القياسي.</p></article>
+          <article class="mode-card"><span class="mode-pill">كأس البطولة</span><h3>الجائزة الكبرى</h3><p>مواجهة النخبة بمكافآت مضاعفة.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="container">
+        <div class="download-panel">
+          <div>
+            <h2 class="section-title">ابدأ اللعب الآن أو ثبّت التطبيق على أندرويد</h2>
+            <p class="section-sub">هذا المستودع يضم كود تطبيق الأندرويد الكامل بـ Kotlin و Jetpack Compose بالإضافة إلى صفحة العرض الحالية على GitHub Pages.</p>
+            <ol class="steps-list">
+              <li>
+                <span class="step-num">1</span>
+                <span>للتجربة الفورية بدون تثبيت، اضغط زر <strong>المعاينة المباشرة</strong> لتشغيل التطبيق عبر محاكي المنصة.</span>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <span>للتثبيت على هاتفك، حمّل أحدث ملف <strong>APK</strong> من صفحة إصدارات GitHub Releases وافتحه على جهازك.</span>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <span>سجّل الدخول بحساب Google داخل اللعبة لمزامنة سياراتك وترقياتك وأرقامك القياسية تلقائياً.</span>
+              </li>
+            </ol>
+          </div>
+          <div class="download-cta-box">
+            <a class="btn btn-primary" href="https://ais-pre-ezdg4rfcluaspkumdc42cw-771914108793.europe-west2.run.app" target="_blank" rel="noopener noreferrer">
+              ▶ فتح المعاينة المباشرة
+            </a>
+            <a class="btn btn-amber" href="https://github.com/hazem304/legends-Apex/releases/latest" target="_blank" rel="noopener noreferrer">
+              ⬇ تحميل APK (أحدث إصدار)
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/hazem304/legends-Apex" target="_blank" rel="noopener noreferrer">
+              استعراض الكود على GitHub
+            </a>
+            <p class="release-note">
+              ملاحظة لمالك المستودع: لتفعيل التحميل المباشر من الزر البرتقالي، صدّر ملف الـ APK من إعدادات المشروع ثم أضفه في قسم Releases داخل مستودع legends-Apex.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong style="color:var(--text);">أسفلت الأسطورة (Apex Drift)</strong> — جميع الحقوق محفوظة</div>
+      <div class="footer-links">
+        <a href="https://github.com/hazem304/legends-Apex" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/hazem304/legends-Apex/releases/latest" target="_blank" rel="noopener noreferrer">الإصدارات</a>
+        <a href="https://ais-pre-ezdg4rfcluaspkumdc42cw-771914108793.europe-west2.run.app" target="_blank" rel="noopener noreferrer">المعاينة المباشرة</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const CLASS_COLORS = {
+        S: "#FF1744",
+        A: "#E040FB",
+        B: "#FF9100",
+        C: "#00E5FF",
+        D: "#00E676"
+      };
+
+      const CARS = [
+        { name: "Bugatti Chiron Super Sport", cls: "S", rating: 1860, tag: "أسطورة السرعة القصوى", speed: 490, hp: 1578, accel: "2.3s" },
+        { name: "Bugatti Bolide", cls: "S", rating: 1915, tag: "وحش الحلبات الكربوني", speed: 502, hp: 1825, accel: "2.1s" },
+        { name: "Koenigsegg Jesko Absolut", cls: "S", rating: 1928, tag: "الأسرع على الإطلاق", speed: 531, hp: 1600, accel: "2.5s" },
+        { name: "Pagani Huayra R", cls: "S", rating: 1840, tag: "سيمفونية الإيطالي V12", speed: 412, hp: 850, accel: "2.6s" },
+        { name: "Lamborghini Revuelto", cls: "S", rating: 1810, tag: "ثور الهجين الخارق", speed: 398, hp: 1001, accel: "2.4s" },
+        { name: "Ferrari SF90 Stradale", cls: "A", rating: 1720, tag: "قوة مارانيلو الهجينة", speed: 368, hp: 986, accel: "2.5s" },
+        { name: "McLaren 765LT", cls: "A", rating: 1695, tag: "خفة هوائية خارقة", speed: 356, hp: 755, accel: "2.7s" },
+        { name: "Porsche 911 GT3 RS", cls: "A", rating: 1665, tag: "سيد المنعطفات الجبلية", speed: 342, hp: 518, accel: "3.0s" },
+        { name: "Aston Martin Valkyrie", cls: "A", rating: 1785, tag: "صاروخ فورمولا للشوارع", speed: 402, hp: 1160, accel: "2.5s" },
+        { name: "Nissan GT-R R35 Nismo", cls: "B", rating: 1495, tag: "جودزيلا الشوارع الليلية", speed: 338, hp: 600, accel: "2.8s" },
+        { name: "Chevrolet Corvette Z06", cls: "B", rating: 1460, tag: "أيقونة أمريكا ذات المحرك الأوسط", speed: 332, hp: 670, accel: "2.9s" },
+        { name: "BMW M4 Competition", cls: "B", rating: 1420, tag: "دقة بافاريا الهجومية", speed: 324, hp: 503, accel: "3.2s" },
+        { name: "BMW M3 GTR Street", cls: "C", rating: 1360, tag: "أسطورة Most Wanted المعدّلة", speed: 318, hp: 493, accel: "3.3s" },
+        { name: "Ford Mustang Shelby GT500", cls: "C", rating: 1280, tag: "قوة السوبر تشارجر الخالصة", speed: 310, hp: 760, accel: "3.4s" },
+        { name: "Dodge Challenger SRT Hellcat", cls: "D", rating: 1140, tag: "وحش الدرفت الثقيل", speed: 298, hp: 717, accel: "3.6s" }
+      ];
+
+      const grid = document.getElementById("carsGrid");
+      const filterBar = document.getElementById("carFilters");
+      const toast = document.getElementById("toast");
+      const copyBtn = document.getElementById("copyLinkBtn");
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function createSpecItem(val, lbl) {
+        const wrap = document.createElement("div");
+        wrap.className = "car-spec-item";
+        const v = document.createElement("span");
+        v.className = "car-spec-val";
+        v.textContent = val;
+        const l = document.createElement("span");
+        l.className = "car-spec-lbl";
+        l.textContent = lbl;
+        wrap.appendChild(v);
+        wrap.appendChild(l);
+        return wrap;
+      }
+
+      function renderCars(selectedClass) {
+        grid.replaceChildren();
+        const filtered = selectedClass === "ALL" ? CARS : CARS.filter((c) => c.cls === selectedClass);
+        filtered.forEach((car) => {
+          const card = document.createElement("article");
+          card.className = "car-card";
+
+          const top = document.createElement("div");
+          top.className = "car-top";
+
+          const badge = document.createElement("span");
+          badge.className = "car-class-badge";
+          badge.style.backgroundColor = CLASS_COLORS[car.cls] || "#00E5FF";
+          badge.textContent = car.cls;
+
+          const rating = document.createElement("span");
+          rating.className = "car-rating";
+          rating.textContent = "RANK " + car.rating;
+
+          top.appendChild(badge);
+          top.appendChild(rating);
+
+          const name = document.createElement("div");
+          name.className = "car-name";
+          name.textContent = car.name;
+
+          const tag = document.createElement("div");
+          tag.className = "car-tag";
+          tag.textContent = car.tag;
+
+          const specs = document.createElement("div");
+          specs.className = "car-specs";
+          specs.appendChild(createSpecItem(car.speed + " KM/H", "القصوى"));
+          specs.appendChild(createSpecItem(car.hp + " HP", "القوة"));
+          specs.appendChild(createSpecItem(car.accel, "0–100"));
+
+          card.appendChild(top);
+          card.appendChild(name);
+          card.appendChild(tag);
+          card.appendChild(specs);
+          grid.appendChild(card);
+        });
+      }
+
+      filterBar.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("button[data-class]");
+        if (!btn) return;
+        filterBar.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        renderCars(btn.getAttribute("data-class"));
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const url = window.location.href;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+          } else {
+            const temp = document.createElement("input");
+            temp.value = url;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            temp.remove();
+          }
+          showToast("تم نسخ رابط صفحة أسفلت الأسطورة");
+        } catch (_) {
+          showToast("تعذّر النسخ التلقائي — يمكنك نسخ الرابط من المتصفح");
+        }
+      });
+
+      renderCars("ALL");
+    })();
+  </script>
+</body>
+</html>
