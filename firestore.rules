@@ -1,0 +1,210 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() >= 7 && val.size() <= 9 && val.matches('^#[0-9A-Fa-f]{6,8}$');
+    }
+
+    function isValidProfile(data, uid) {
+      return data.userId == uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+             data.tokens is int && data.tokens >= 0 && data.tokens <= 10000000 &&
+             data.level is int && data.level >= 1 && data.level <= 999 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 100000000 &&
+             isValidId(data.selectedCarId) &&
+             data.controlMode in ['TILT_TAP', 'BUTTONS', 'TOUCH_DRIVE'] &&
+             data.controlScale is number && data.controlScale >= 0.6 && data.controlScale <= 1.5 &&
+             data.controlOpacity is number && data.controlOpacity >= 0.3 && data.controlOpacity <= 1.0 &&
+             data.soundEnabled is bool &&
+             data.musicEnabled is bool &&
+             data.hapticsEnabled is bool &&
+             data.bestScore is int && data.bestScore >= 0 &&
+             data.totalTakedowns is int && data.totalTakedowns >= 0 &&
+             data.totalRaces is int && data.totalRaces >= 0 &&
+             data.totalWins is int && data.totalWins >= 0 &&
+             (!('lastWheelSpinDate' in data) || (data.lastWheelSpinDate is string && data.lastWheelSpinDate.size() <= 20)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOwnedCar(data, uid, carId) {
+      return data.userId == uid &&
+             data.carId == carId &&
+             isValidId(data.carId) &&
+             data.unlocked is bool &&
+             data.topSpeedLvl is int && data.topSpeedLvl >= 1 && data.topSpeedLvl <= 10 &&
+             data.accelLvl is int && data.accelLvl >= 1 && data.accelLvl <= 10 &&
+             data.handlingLvl is int && data.handlingLvl >= 1 && data.handlingLvl <= 10 &&
+             data.nitroLvl is int && data.nitroLvl >= 1 && data.nitroLvl <= 10 &&
+             isHexColor(data.paintHex) &&
+             data.finishType in ['CLEARCOAT', 'CARBON', 'MATTE'] &&
+             isHexColor(data.underglowHex) &&
+             data.underglowEnabled is bool &&
+             data.rimStyle in ['FORGED_SPLIT', 'TURBINE_AERO', 'CENTER_LOCK', 'CARBON_BLADE'] &&
+             isHexColor(data.caliperHex) &&
+             data.gtWingEnabled is bool &&
+             data.widebodyEnabled is bool &&
+             data.exhaustTone in ['V8_MUSCLE', 'V10_SCREAMER', 'V12_SYMPHONY', 'ELECTRIC_HYPER'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRaceRecord(data, uid) {
+      return data.userId == uid &&
+             isValidId(data.trackId) &&
+             data.eventMode in ['CLASSIC', 'INFECTED', 'ELIMINATION', 'GATE_DRIFT', 'HOT_PURSUIT', 'TIME_ATTACK', 'GRAND_PRIX'] &&
+             isValidId(data.carId) &&
+             data.position is int && data.position >= 1 && data.position <= 8 &&
+             data.timeMs is int && data.timeMs >= 1000 && data.timeMs <= 3600000 &&
+             data.topSpeedKmh is int && data.topSpeedKmh >= 0 && data.topSpeedKmh <= 650 &&
+             data.takedowns is int && data.takedowns >= 0 && data.takedowns <= 100 &&
+             data.driftMeters is int && data.driftMeters >= 0 && data.driftMeters <= 50000 &&
+             data.airTimeMs is int && data.airTimeMs >= 0 && data.airTimeMs <= 600000 &&
+             data.coinsEarned is int && data.coinsEarned >= 0 && data.coinsEarned <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAiNote(data, uid) {
+      return data.userId == uid &&
+             data.category in ['TUNING', 'SEARCH', 'CONCEPT'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+             (!('carId' in data) || (data.carId is string && data.carId.size() <= 50)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'coins', 'tokens', 'level', 'xp',
+                         'selectedCarId', 'controlMode', 'controlScale', 'controlOpacity',
+                         'soundEnabled', 'musicEnabled', 'hapticsEnabled',
+                         'bestScore', 'totalTakedowns', 'totalRaces', 'totalWins',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'coins', 'tokens', 'level', 'xp',
+                         'selectedCarId', 'controlMode', 'controlScale', 'controlOpacity',
+                         'soundEnabled', 'musicEnabled', 'hapticsEnabled',
+                         'bestScore', 'totalTakedowns', 'totalRaces', 'totalWins',
+                         'lastWheelSpinDate', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'coins', 'tokens', 'level', 'xp',
+                         'selectedCarId', 'controlMode', 'controlScale', 'controlOpacity',
+                         'soundEnabled', 'musicEnabled', 'hapticsEnabled',
+                         'bestScore', 'totalTakedowns', 'totalRaces', 'totalWins',
+                         'lastWheelSpinDate', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /cars/{carId} {
+        allow get: if isOwner(userId) && isValidId(carId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(carId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'carId', 'unlocked', 'topSpeedLvl', 'accelLvl', 'handlingLvl', 'nitroLvl',
+                           'paintHex', 'finishType', 'underglowHex', 'underglowEnabled',
+                           'rimStyle', 'caliperHex', 'gtWingEnabled', 'widebodyEnabled', 'exhaustTone',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'carId', 'unlocked', 'topSpeedLvl', 'accelLvl', 'handlingLvl', 'nitroLvl',
+                           'paintHex', 'finishType', 'underglowHex', 'underglowEnabled',
+                           'rimStyle', 'caliperHex', 'gtWingEnabled', 'widebodyEnabled', 'exhaustTone',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidOwnedCar(incoming(), userId, carId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(carId) &&
+                         isValidOwnedCar(incoming(), userId, carId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().carId == existing().carId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unlocked', 'topSpeedLvl', 'accelLvl', 'handlingLvl', 'nitroLvl',
+                           'paintHex', 'finishType', 'underglowHex', 'underglowEnabled',
+                           'rimStyle', 'caliperHex', 'gtWingEnabled', 'widebodyEnabled', 'exhaustTone',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(carId);
+      }
+
+      match /raceRecords/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'trackId', 'eventMode', 'carId', 'position', 'timeMs',
+                           'topSpeedKmh', 'takedowns', 'driftMeters', 'airTimeMs', 'coinsEarned', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'trackId', 'eventMode', 'carId', 'position', 'timeMs',
+                           'topSpeedKmh', 'takedowns', 'driftMeters', 'airTimeMs', 'coinsEarned', 'createdAt'
+                         ]) &&
+                         isValidRaceRecord(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /aiNotes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'category', 'title', 'body', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'title', 'body', 'carId', 'createdAt']) &&
+                         isValidAiNote(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "User racing profile, wallet, settings, and career statistics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Racer display name" },
+        "coins": { "type": "integer", "description": "Soft currency credits" },
+        "tokens": { "type": "integer", "description": "Premium racing tokens" },
+        "level": { "type": "integer", "description": "Career racer level" },
+        "xp": { "type": "integer", "description": "Career experience points" },
+        "selectedCarId": { "type": "string", "description": "Active car identifier" },
+        "controlMode": { "type": "string", "enum": ["TILT_TAP", "BUTTONS", "TOUCH_DRIVE"] },
+        "controlScale": { "type": "number", "description": "On-screen button scale multiplier" },
+        "controlOpacity": { "type": "number", "description": "On-screen button opacity" },
+        "soundEnabled": { "type": "boolean" },
+        "musicEnabled": { "type": "boolean" },
+        "hapticsEnabled": { "type": "boolean" },
+        "bestScore": { "type": "integer" },
+        "totalTakedowns": { "type": "integer" },
+        "totalRaces": { "type": "integer" },
+        "totalWins": { "type": "integer" },
+        "lastWheelSpinDate": { "type": "string", "description": "Last daily wheel spin date yyyy-MM-dd" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "coins", "tokens", "level", "xp", "selectedCarId", "controlMode", "controlScale", "controlOpacity", "soundEnabled", "musicEnabled", "hapticsEnabled", "bestScore", "totalTakedowns", "totalRaces", "totalWins", "createdAt", "updatedAt"]
+    },
+    "OwnedCar": {
+      "title": "OwnedCar",
+      "description": "Owned hypercar upgrades, paint finish, aero, and underglow customization.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "carId": { "type": "string" },
+        "unlocked": { "type": "boolean" },
+        "topSpeedLvl": { "type": "integer" },
+        "accelLvl": { "type": "integer" },
+        "handlingLvl": { "type": "integer" },
+        "nitroLvl": { "type": "integer" },
+        "paintHex": { "type": "string" },
+        "finishType": { "type": "string", "enum": ["CLEARCOAT", "CARBON", "MATTE"] },
+        "underglowHex": { "type": "string" },
+        "underglowEnabled": { "type": "boolean" },
+        "rimStyle": { "type": "string", "enum": ["FORGED_SPLIT", "TURBINE_AERO", "CENTER_LOCK", "CARBON_BLADE"] },
+        "caliperHex": { "type": "string" },
+        "gtWingEnabled": { "type": "boolean" },
+        "widebodyEnabled": { "type": "boolean" },
+        "exhaustTone": { "type": "string", "enum": ["V8_MUSCLE", "V10_SCREAMER", "V12_SYMPHONY", "ELECTRIC_HYPER"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "carId", "unlocked", "topSpeedLvl", "accelLvl", "handlingLvl", "nitroLvl", "paintHex", "finishType", "underglowHex", "underglowEnabled", "rimStyle", "caliperHex", "gtWingEnabled", "widebodyEnabled", "exhaustTone", "createdAt", "updatedAt"]
+    },
+    "RaceRecord": {
+      "title": "RaceRecord",
+      "description": "Completed race telemetry, rewards, and ghost benchmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "trackId": { "type": "string" },
+        "eventMode": { "type": "string", "enum": ["CLASSIC", "INFECTED", "ELIMINATION", "GATE_DRIFT", "HOT_PURSUIT", "TIME_ATTACK", "GRAND_PRIX"] },
+        "carId": { "type": "string" },
+        "position": { "type": "integer" },
+        "timeMs": { "type": "integer" },
+        "topSpeedKmh": { "type": "integer" },
+        "takedowns": { "type": "integer" },
+        "driftMeters": { "type": "integer" },
+        "airTimeMs": { "type": "integer" },
+        "coinsEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "trackId", "eventMode", "carId", "position", "timeMs", "topSpeedKmh", "takedowns", "driftMeters", "airTimeMs", "coinsEarned", "createdAt"]
+    },
+    "AiTuningNote": {
+      "title": "AiTuningNote",
+      "description": "Saved AI race engineering advice, search insights, or concept tuning notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["TUNING", "SEARCH", "CONCEPT"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "carId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "category", "title", "body", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "User-isolated player profile and progression."
+    },
+    "/users/{userId}/cars/{carId}": {
+      "schema": { "$ref": "#/entities/OwnedCar" },
+      "description": "User-owned hypercars with upgrade and visual tuning states."
+    },
+    "/users/{userId}/raceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/RaceRecord" },
+      "description": "User completed race history and personal best records."
+    },
+    "/users/{userId}/aiNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/AiTuningNote" },
+      "description": "User saved AI tuning reports and motorsport insights."
+    }
+  }
+}

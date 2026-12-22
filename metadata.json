@@ -1,0 +1,6 @@
+{
+  "name": "أسفلت الأسطورة",
+  "description": "لعبة سباق سيارات خارقة واقعية بأسلوب Asphalt و Need for Speed باللغة العربية (RTL) مع جراج تفاعلي ثلاثي الأبعاد، عداد RPM رقمي/تناظري، ذكاء اصطناعي متقدم، وحفظ سحابي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
